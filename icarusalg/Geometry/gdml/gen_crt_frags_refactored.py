@@ -27,6 +27,11 @@ from xml.dom import minidom
 testmode = False
 printModIds = False
 
+#CRT module alignment measured in data (Dec 2026), applied to the fragment by apply_crt_alignment.py ([]: nominal);
+#the CRT shell grows by CRTALIGNGROW in y, the detector enclosure too ($DetEnc_y in generate_icarus_geometry_refactored.pl)
+CRTALIGNTABLES = ['crt_top_module_alignment_20261212.csv', 'crt_side_module_alignment_20261214.csv']
+CRTALIGNGROW = 3.7
+
 #################### Parameters #####################
 #warm vessel (cm), increased as of 7/19/2019 to 
 #reflect full extent of WV profile in detector hall
@@ -1479,8 +1484,14 @@ print('CERN  modules generated: '+str(nModC))
 print('DblCh modules generated: '+str(nModD))
 
 #write to file
+gdmltxt = minidom.parseString(ET.tostring(gdml)).toprettyxml(indent='\t')
+if CRTALIGNTABLES:
+    import os, sys
+    here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
+    from apply_crt_alignment import apply_alignment
+    gdmltxt = apply_alignment(gdmltxt, [os.path.join(here, t) for t in CRTALIGNTABLES], CRTALIGNGROW)
 with open('icarus_crt.gdml', 'w') as f:
-    f.write(minidom.parseString(ET.tostring(gdml)).toprettyxml(indent='\t'))
+    f.write(gdmltxt)
 
 print('Writing dictionary to file...')
 with open('feb_map.txt','w') as f:

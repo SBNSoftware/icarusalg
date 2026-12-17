@@ -89,10 +89,21 @@ BEGIN_PROLOG
 # Basic definitions for ICARUS configurations; no serviceable parts here!
 #
 
+#
+# GDML icarus_refactored_nounderscore_20261214: as 20230918, with the CRT modules
+# moved to the alignment measured in data (Dec 2026):
+#  * Top CRT (roof and rims): gdml/crt_top_module_alignment_20261212.csv,
+#    3D alignment with TPC tracks of the West cryostat;
+#  * Side CRT: gdml/crt_side_module_alignment_20261214.csv, walls moved rigidly,
+#    South vertical and North modules shortened to the measured active length;
+#  * Bottom CRT: nominal.
+# Made by gen_crt_frags_refactored.py (CRTALIGNTABLES) or apply_crt_alignment.py.
+# Previous default: icarus_refactored_nounderscore_20230918.gdml.
+#
 icarus_geometry_template: {
   SurfaceY:        6.9e2    # in cm, vertical distance to the surface
   Name:           "icarus_v4"
-  GDML:           "icarus_refactored_nounderscore_20230918.gdml"
+  GDML:           "icarus_refactored_nounderscore_20261214.gdml"
 } # icarus_geometry_template
 
 
