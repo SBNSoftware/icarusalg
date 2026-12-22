@@ -16,6 +16,9 @@
 
 /// framework libraries
 #include "fhiclcpp/types/Atom.h"
+#include "fhiclcpp/types/ConfigPredicate.h" // fhicl::detail::AlwaysUse
+#include "fhiclcpp/types/detail/type_traits_error_msgs.h"
+#include "fhiclcpp/type_traits.h" // fhicl::is_stl_sequence, ...
 
 // C/C++ standard library
 #include <any>
@@ -209,10 +212,12 @@ namespace fhicl {
   {
     static_assert(util::hasStandardSelector_v<T>);
       public:
-    static_assert(!tt::is_sequence_type_v<T>, NO_STD_CONTAINERS);
-    static_assert(!tt::is_fhicl_type_v<T>, NO_NESTED_FHICL_TYPES_IN_ATOM);
-    static_assert(!tt::is_table_fragment_v<T>, NO_NESTED_TABLE_FRAGMENTS);
-    static_assert(!tt::is_delegated_parameter_v<T>, NO_DELEGATED_PARAMETERS);
+    // same requirements as `fhicl::table_or_atom_compatible` (used by
+    // `fhicl::Atom`), checked one by one to keep the specific error messages
+    static_assert(!is_stl_sequence<T>, NO_STD_CONTAINERS);
+    static_assert(!is_fhicl_type<T>, NO_NESTED_FHICL_TYPES_IN_ATOM);
+    static_assert(!is_fhicl_table_fragment<T>, NO_NESTED_TABLE_FRAGMENTS);
+    static_assert(!is_delegated_param<T>, NO_DELEGATED_PARAMETERS);
     
     //=====================================================
     // User-friendly
@@ -328,7 +333,7 @@ template <typename T>
 fhicl::SelectorAtom<T>::SelectorAtom(Name&& name, Comment&& comment)
   : SelectorAtom{
     std::move(name), std::move(comment),
-    par_style::REQUIRED, detail::AlwaysUse()
+    par_style::REQUIRED, detail::AlwaysUse
   }
   {}
 
@@ -348,7 +353,7 @@ fhicl::SelectorAtom<T>::SelectorAtom
   (Name&& name, Comment&& comment, T const& dflt_value)
   : SelectorAtom{
     std::move(name), std::move(comment),
-    par_style::DEFAULT, detail::AlwaysUse(), dflt_value
+    par_style::DEFAULT, detail::AlwaysUse, dflt_value
   }
   {}
 
